@@ -1,286 +1,274 @@
 import html2canvas from 'html2canvas';
 import { QuizResults, QuizResponse } from '@/types/quiz';
 
-// Generate "YOUR GIFT" custom loadout image using pure HTML/CSS (no React components)
+// Generate "YOUR GIFT" custom loadout image for email
 export const generateCustomLoadoutImage = async (
   name: string,
   results: QuizResults,
   responses: QuizResponse[]
 ): Promise<string> => {
 
-  // Create a temporary div element in memory
+  // Determine chronotype from quiz responses
+  const getChronotype = () => {
+    const wakeTimeResponse = responses.find(r => r.questionId === 'sleep-chronotype');
+    const wakeTimeValue = wakeTimeResponse?.answer || 3;
+
+    if (wakeTimeValue >= 4) return 'EARLY BIRD';
+    if (wakeTimeValue === 3) return 'THIRD BIRD';
+    return 'NIGHT OWL';
+  };
+
+  const chronotype = getChronotype();
+
+  // Create temporary container
   const tempDiv = document.createElement('div');
   tempDiv.style.position = 'absolute';
   tempDiv.style.left = '-9999px';
   tempDiv.style.top = '-9999px';
-  tempDiv.style.width = '1083px';
-  tempDiv.style.height = '1300px';
-  tempDiv.style.fontFamily = 'Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial';
 
-  // Create the "YOUR GIFT" loadout HTML structure
+  // Build the exact reference design HTML
   tempDiv.innerHTML = `
-    <div style="width: 1083px; height: 1300px; position: relative;">
-      <!-- Dark frame -->
-      <div style="position: absolute; inset: 0; border-radius: 12px; background: #262626;"></div>
+    <div style="width: 846px; height: 1014px; font-family: Arial, Helvetica, sans-serif; background: white;">
 
-      <!-- Header bar -->
-      <div style="position: absolute; left: 0; top: 0; width: 100%; height: 80px; display: flex; align-items: center; justify-content: center; border-radius: 12px 12px 0 0; background: #1F6FEB;">
-        <div style="color: white; font-weight: 800; letter-spacing: 0.1em; font-size: 48px; line-height: 1;">YOUR GIFT</div>
-      </div>
-
-      <!-- Tan spine (far left) -->
-      <div style="position: absolute; left: 0; top: 80px; bottom: 0; width: 40px; display: flex; align-items: center; justify-content: center; background: #c9a270; border-radius: 0 0 0 12px;">
-        <div style="writing-mode: vertical-rl; transform: rotate(180deg); color: black; font-weight: 800; font-size: 18px; letter-spacing: 0.05em; text-align: center;">
-          DAY 1 - CUSTOM LOADOUT - EARLY BIRD
+      <!-- Header -->
+      <div style="background: #2B6CB0; padding: 10px 16px; border-bottom: 8px solid #1a1a1a;">
+        <div style="border: 5px solid white; padding: 14px 24px;">
+          <div style="color: white; font-size: 96px; font-weight: 700; font-family: 'Rubik', Arial, sans-serif; letter-spacing: 8px; text-align: center; line-height: 1; text-transform: uppercase;">
+            YOUR GIFT
+          </div>
         </div>
       </div>
 
-      <!-- White board -->
-      <div style="position: absolute; left: 40px; right: 24px; top: 90px; bottom: 20px; background: white; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden;"></div>
+      <!-- Main Container -->
+      <div style="display: flex; height: calc(100% - 105px); border: 8px solid #1a1a1a; border-top: none; background: white;">
 
-      <!-- TIME RAIL -->
-      <div style="position: absolute; left: 40px; top: 120px; bottom: 28px; width: 56px;">
-        <div style="position: absolute; top: 0; transform: translateY(-50%); color: #525252; font-weight: 600;">6AM</div>
-        <div style="position: absolute; top: 111px; transform: translateY(-50%); color: #525252; font-weight: 600;">8AM</div>
-        <div style="position: absolute; top: 222px; transform: translateY(-50%); color: #525252; font-weight: 600;">10AM</div>
-        <div style="position: absolute; top: 333px; transform: translateY(-50%); color: #525252; font-weight: 600;">12PM</div>
-        <div style="position: absolute; top: 444px; transform: translateY(-50%); color: #525252; font-weight: 600;">2PM</div>
-        <div style="position: absolute; top: 555px; transform: translateY(-50%); color: #525252; font-weight: 600;">4PM</div>
-        <div style="position: absolute; top: 666px; transform: translateY(-50%); color: #525252; font-weight: 600;">6PM</div>
-        <div style="position: absolute; top: 777px; transform: translateY(-50%); color: #525252; font-weight: 600;">8PM</div>
-        <div style="position: absolute; top: 888px; transform: translateY(-50%); color: #525252; font-weight: 600;">10PM</div>
-        <div style="position: absolute; top: 999px; transform: translateY(-50%); color: #525252; font-weight: 600;">12AM</div>
-      </div>
-
-      <!-- Lanes container -->
-      <div style="position: absolute; left: 96px; right: 24px; top: 120px; bottom: 28px;">
-        <!-- Hour lines -->
-        ${Array.from({ length: 19 }, (_, i) => `
-          <div style="position: absolute; left: 0; right: 0; border-top: 1px dashed #d1d5db; top: ${i * 61.5}px;"></div>
-        `).join('')}
-
-        <!-- Column dividers -->
-        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 342px; border-right: 4px solid rgba(115, 115, 115, 0.7);"></div>
-        <div style="position: absolute; left: 342px; top: 0; bottom: 0; width: 245px; border-right: 4px solid rgba(115, 115, 115, 0.7);"></div>
-
-        <!-- Left column label (SCHEDULE) -->
-        <div style="position: absolute; left: -28px; top: 370px; writing-mode: vertical-rl; transform: rotate(180deg); color: #d1d5db; font-weight: 800; font-size: 24px; letter-spacing: 0.1em;">
-          SCHEDULE
-        </div>
-
-        <!-- LEFT COLUMN BLOCKS -->
-        <!-- GYM -->
-        <div style="position: absolute; left: 20px; width: 302px; top: 83px; height: 90px; border-radius: 14px; background: #F2AA2A; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-          <div style="padding: 12px 20px; color: white; font-weight: 800; font-size: 30px;">GYM</div>
-        </div>
-
-        <!-- Day Prep -->
-        <div style="position: absolute; left: 20px; width: 302px; top: 181px; height: 42px; border-radius: 10px; background: #2EA4F2;">
-          <div style="padding: 8px 20px; color: white; font-weight: 800; font-size: 24px;">DAY PREP</div>
-        </div>
-
-        <!-- Work (with inner blue bar) -->
-        <div style="position: absolute; left: 20px; width: 302px; top: 231px; height: 492px; border-radius: 14px; background: #6B35D8; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-          <div style="padding: 12px 20px; color: white; font-weight: 800; font-size: 34px;">WORK</div>
-          <div style="position: absolute; left: 8px; top: 48px; bottom: 12px; width: 8px; border-radius: 9999px; background: #2EA4F2;"></div>
-        </div>
-
-        <!-- Lunch chip over work -->
-        <div style="position: absolute; left: 60px; top: 369px; border-radius: 9999px; background: #E7D2B6; padding: 8px 20px; font-size: 24px; font-weight: 900; color: white; border: 1px solid rgba(0, 0, 0, 0.1);">
-          LUNCH
-        </div>
-
-        <!-- Wind Down -->
-        <div style="position: absolute; left: 20px; width: 302px; top: 870px; height: 123px; border-radius: 10px; background: #2EA4F2;">
-          <div style="padding: 12px 20px; color: white; font-weight: 800; font-size: 28px;">WIND DOWN</div>
-        </div>
-
-        <!-- MIDDLE COLUMN — ENERGY ZONES -->
-        <!-- Wake Up -->
-        <div style="position: absolute; left: 354px; width: 221px; top: 0px; height: 215px; border-radius: 2px; background: #9fd2fa;">
-          <div style="font-weight: 800; color: rgba(255, 255, 255, 0.95); font-size: 26px; text-align: center; padding-top: 16px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));">WAKE UP</div>
-        </div>
-
-        <!-- 1st Wind -->
-        <div style="position: absolute; left: 354px; width: 221px; top: 215px; height: 240px; background: #6cd36c;">
-          <div style="font-weight: 800; color: white; font-size: 30px; text-align: center; padding-top: 24px;">1ST WIND</div>
-          <div style="position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; color: white; font-weight: 900;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 19V5"></path>
-              <path d="M5 12l7-7 7 7"></path>
-            </svg>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="7" width="18" height="10" rx="2"></rect>
-              <path d="M22 10v4"></path>
-            </svg>
+        <!-- Chronotype Strip -->
+        <div style="width: 48px; background: #C9A26A; display: flex; align-items: center; justify-content: center; border-right: 2px solid #1a1a1a;">
+          <div style="transform: rotate(-90deg); white-space: nowrap; color: white; font-size: 28px; font-weight: bold; letter-spacing: 1.5px;">
+            DAY 1 - CUSTOM LOADOUT - ${chronotype}
           </div>
         </div>
 
-        <!-- Mid-day dip -->
-        <div style="position: absolute; left: 354px; width: 221px; top: 455px; height: 246px; background: #8fc8f1;">
-          <div style="font-weight: 800; color: white; font-size: 28px; text-align: center; padding-top: 24px;">MID DAY DIP</div>
-          <div style="position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; color: white; font-weight: 900;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 5v14"></path>
-              <path d="M19 12l-7 7-7-7"></path>
-            </svg>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="7" width="18" height="10" rx="2"></rect>
-              <path d="M22 10v4"></path>
-            </svg>
+        <!-- Time Column -->
+        <div style="width: 60px; background: #1a1a1a; display: flex; flex-direction: column; justify-content: space-evenly; padding: 24px 6px; border-right: 2px solid #1a1a1a;">
+          ${['6AM', '8AM', '10AM', '12PM', '2PM', '4PM', '6PM', '8PM', '10PM', '12AM'].map(time => `
+            <div style="background: #2a2a2a; color: white; font-size: 22px; font-weight: bold; text-align: center; padding: 6px 4px; border-radius: 3px; margin-bottom: 2px;">
+              ${time}
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Schedule Column -->
+        <div style="width: 256px; background: #f0f0f0; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px;">
+
+          <!-- Empty space before GYM (6AM-6:30AM) -->
+          <div style="height: 30px;"></div>
+
+          <!-- GYM (6:30AM-8AM = 1.5 hours) -->
+          <div style="background: #F5A74E; border: 4px solid #E89632; border-radius: 8px; height: 110px; display: flex; align-items: center; justify-content: center; color: white; font-size: 64px; font-weight: bold; line-height: 1;">
+            GYM
+          </div>
+
+          <!-- DAY PREP (8AM-10AM = 2 hours) -->
+          <div style="background: #5BA3E0; border: 4px solid #4A8BC7; border-radius: 8px; height: 130px; display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: bold; line-height: 1;">
+            DAY PREP
+          </div>
+
+          <!-- WORK (10AM-6PM = 8 hours) -->
+          <div style="background: #8B67C4; border: 4px solid #7551AD; border-radius: 8px; height: 380px; color: white; font-size: 80px; font-weight: bold; text-align: center; display: flex; flex-direction: column; justify-content: flex-start; padding-top: 60px; position: relative; line-height: 1;">
+            WORK
+            <!-- LUNCH overlay (around 1PM = 3 hours into WORK) -->
+            <div style="position: absolute; top: 150px; left: 50%; transform: translateX(-50%); background: #C9A76E; border: 3px solid #B89557; border-radius: 20px; padding: 10px 26px; font-size: 40px; font-weight: bold; color: white; line-height: 1;">
+              LUNCH
+            </div>
+          </div>
+
+          <!-- Empty space (6PM-10PM = 4 hours) -->
+          <div style="height: 200px;"></div>
+
+          <!-- WIND DOWN (10PM-12AM = 2 hours) -->
+          <div style="background: #5BA3E0; border: 4px solid #4A8BC7; border-radius: 8px; height: 90px; display: flex; align-items: center; justify-content: center; color: white; font-size: 56px; font-weight: bold; line-height: 1;">
+            WIND DOWN
           </div>
         </div>
 
-        <!-- 2nd Wind -->
-        <div style="position: absolute; left: 354px; width: 221px; top: 701px; height: 246px; background: #5bc95b;">
-          <div style="font-weight: 800; color: white; font-size: 30px; text-align: center; padding-top: 24px;">2ND WIND</div>
-          <div style="position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; color: white; font-weight: 900;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 19V5"></path>
-              <path d="M5 12l7-7 7 7"></path>
-            </svg>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="7" width="18" height="10" rx="2"></rect>
-              <path d="M22 10v4"></path>
-            </svg>
+        <!-- Energy Zones Column -->
+        <div style="width: 144px; background: #d8d8d8; border-left: 2px solid #1a1a1a; border-right: 2px solid #1a1a1a; display: flex; flex-direction: column; padding: 14px 8px; gap: 8px;">
+
+          <!-- WAKE UP -->
+          <div style="background: #73B9E8; border: 3px solid #5FA5D4; border-radius: 8px; padding: 22px 10px; text-align: center; color: white;">
+            <div style="font-size: 34px; font-weight: bold; line-height: 1.1;">WAKE</div>
+            <div style="font-size: 34px; font-weight: bold; line-height: 1.1;">UP</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;">
+              <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <path d="M24 38V10M16 18l8-8 8 8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="20" r="6" stroke="white" stroke-width="2.5" fill="none"/>
+                <path d="M24 8v4M24 28v4M36 20h-4M12 20h4M32 12l-2 2M18 26l-2 2M32 28l-2-2M18 14l-2 2" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 1ST WIND -->
+          <div style="background: #7AC872; border: 3px solid #68B460; border-radius: 8px; padding: 36px 10px; text-align: center; color: white; height: 170px; display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 40px; font-weight: bold; line-height: 1.1;">1ST</div>
+            <div style="font-size: 40px; font-weight: bold; line-height: 1.1;">WIND</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0;">
+              <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                <path d="M24 38V10M16 18l8-8 8 8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg width="20" height="38" viewBox="0 0 24 48" fill="none">
+                <rect x="4" y="6" width="16" height="36" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+                <rect x="4" y="28" width="16" height="14" fill="white"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- ENERGY ZONES Label -->
+          <div style="padding: 6px; text-align: center;">
+            <div style="font-size: 18px; font-weight: bold; color: #777; letter-spacing: 0.5px;">
+              ENERGY ZONES
+            </div>
+          </div>
+
+          <!-- MID DAY DIP -->
+          <div style="background: #73B9E8; border: 3px solid #5FA5D4; border-radius: 8px; padding: 26px 10px; text-align: center; color: white;">
+            <div style="font-size: 30px; font-weight: bold; line-height: 1.1;">MID</div>
+            <div style="font-size: 30px; font-weight: bold; line-height: 1.1;">DAY</div>
+            <div style="font-size: 30px; font-weight: bold; line-height: 1.1;">DIP</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;">
+              <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <path d="M24 10v28M32 30l-8 8-8-8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg width="18" height="32" viewBox="0 0 24 48" fill="none">
+                <rect x="4" y="6" width="16" height="36" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+                <rect x="4" y="6" width="16" height="18" fill="white"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 2ND WIND -->
+          <div style="background: #7AC872; border: 3px solid #68B460; border-radius: 8px; padding: 36px 10px; text-align: center; color: white; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 40px; font-weight: bold; line-height: 1.1;">2ND</div>
+            <div style="font-size: 40px; font-weight: bold; line-height: 1.1;">WIND</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0;">
+              <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+                <path d="M24 38V10M16 18l8-8 8 8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg width="20" height="38" viewBox="0 0 24 48" fill="none">
+                <rect x="4" y="6" width="16" height="36" rx="2" stroke="white" stroke-width="2.5" fill="none"/>
+                <rect x="4" y="10" width="16" height="32" fill="white"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- UNWIND -->
+          <div style="background: #73B9E8; border: 3px solid #5FA5D4; border-radius: 8px; padding: 22px 10px; text-align: center; color: white;">
+            <div style="font-size: 34px; font-weight: bold; line-height: 1.1;">UNWIND</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;">
+              <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <path d="M24 10v28M32 30l-8 8-8-8" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                <path d="M24 32c-4 0-7-3-7-7M31 25c0 4-3 7-7 7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="17" cy="20" r="2" fill="white"/>
+                <circle cx="31" cy="20" r="2" fill="white"/>
+              </svg>
+            </div>
           </div>
         </div>
 
-        <!-- Unwind -->
-        <div style="position: absolute; left: 354px; width: 221px; top: 947px; height: 246px; background: #8fc8f1;">
-          <div style="font-weight: 800; color: white; font-size: 28px; text-align: center; padding-top: 24px;">UNWIND</div>
+        <!-- Habit Icons Column -->
+        <div style="width: 326px; background: #535353; display: flex; flex-direction: row; border-right: 2px solid #1a1a1a;">
+
+          <!-- Vertical Text on Left Side -->
+          <div style="width: 60px; background: #535353; display: flex; align-items: center; justify-content: center; border-right: 2px solid #2a2a2a;">
+            <div style="transform: rotate(-90deg); white-space: nowrap; color: white; font-size: 26px; font-weight: bold; letter-spacing: 0.5px; text-decoration: underline;">
+              Open the SPiR app for more details
+            </div>
+          </div>
+
+          <!-- Icons Container -->
+          <div style="flex: 1; padding: 18px 14px; display: flex; flex-direction: column; gap: 18px; justify-content: space-around;">
+
+            <!-- WAKE UP - 1 icon -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              <div style="background: white; border-radius: 10px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v8"/>
+                  <path d="m4.93 10.93 1.41 1.41"/>
+                  <path d="M2 18h2"/>
+                  <path d="M20 18h2"/>
+                  <path d="m19.07 10.93-1.41 1.41"/>
+                  <path d="M22 22H2"/>
+                  <path d="m16 6-4 4-4-4"/>
+                  <path d="M16 18a4 4 0 0 0-8 0"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 1ST WIND - 11 icons -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              ${[
+                '<path d="m22 12-4 4-4-4"/><path d="M16 16v-4"/><path d="M10 12l-4 4-4-4"/><path d="M6 16v-4"/>', // Activity
+                '<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/>', // Dumbbell
+                '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/>', // Footprints
+                '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', // Droplets
+                '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2z"/>', // Utensils
+                '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>', // Headphones
+                '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>', // Calendar
+                '<path d="M10 2v2.343M14 2v2.343M12.424 16.01c-1.13-1.144-2.992-1.144-4.106 0-1.15 1.133-1.15 2.993-.016 4.127l4.122 4.122 4.121-4.122c1.135-1.134 1.135-2.994 0-4.127-1.13-1.144-2.992-1.144-4.121 0z"/><rect width="18" height="18" x="3" y="4" rx="2"/>', // Coffee
+                '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>', // Sun
+                '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M12 16v6"/>', // Brain (simplified)
+                '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>' // Waves
+              ].map(pathData => `
+                <div style="background: white; border-radius: 10px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    ${pathData}
+                  </svg>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- MID DAY / 2ND WIND - 5 icons -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              ${[
+                '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', // CheckSquare
+                '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', // Clock
+                '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>', // Ban
+                '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', // Droplets
+                '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>' // Waves
+              ].map(pathData => `
+                <div style="background: white; border-radius: 10px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    ${pathData}
+                  </svg>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- UNWIND - 4 icons -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              ${[
+                '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/>', // Footprints
+                '<path d="m22 12-4 4-4-4"/><path d="M16 16v-4"/><path d="M10 12l-4 4-4-4"/><path d="M6 16v-4"/>', // Activity
+                '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>', // Droplets
+                '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>' // Bed
+              ].map(pathData => `
+                <div style="background: white; border-radius: 10px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    ${pathData}
+                  </svg>
+                </div>
+              `).join('')}
+            </div>
+          </div>
         </div>
 
-        <!-- RIGHT COLUMN — PROTOCOL DRAWER -->
-        <div style="position: absolute; left: 587px; right: 0; top: 0; bottom: 0;">
-          <!-- vertical tip -->
-          <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: rgba(23,23,23,0.4);"></div>
-          <div style="position: absolute; left: 4px; top: 40px; writing-mode: vertical-rl; transform: rotate(180deg); color: rgba(255, 255, 255, 0.7); font-weight: 800; font-size: 16px;">
-            open the SPiR app for more details
-          </div>
-
-          <div style="position: absolute; left: 20px; right: 12px; top: 20px; bottom: 20px; border-radius: 16px; background: #737373; border: 6px solid rgba(0, 0, 0, 0.8); padding: 8px; display: flex; flex-direction: column; gap: 4px; overflow: hidden;">
-
-            <!-- Morning Habits - WAKE UP zone -->
-            <div style="color: white; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 4px;">WAKE UP</div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 4px;">
-              <!-- Hydrate -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Hydrate</div>
-              </div>
-
-              <!-- Loadout -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M8 6h13"/>
-                    <path d="M6 12h13"/>
-                    <path d="M4 18h13"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Loadout</div>
-              </div>
-
-              <!-- Stretch -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5c-.5 0-1-.2-1.4-.6L8 18"/>
-                    <path d="M4 12.5V7a2 2 0 0 1 2-2h8.5"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Stretch</div>
-              </div>
-
-              <!-- Gather -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Gather</div>
-              </div>
-
-              <!-- Sunlight -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="4"/>
-                    <path d="M12 2v2"/>
-                    <path d="M12 20v2"/>
-                    <path d="m4.93 4.93 1.41 1.41"/>
-                    <path d="m17.66 17.66 1.41 1.41"/>
-                    <path d="M2 12h2"/>
-                    <path d="M20 12h2"/>
-                    <path d="m6.34 17.66-1.41 1.41"/>
-                    <path d="m19.07 4.93-1.41 1.41"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Sunlight</div>
-              </div>
-
-              <!-- Walk -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5.5 8.5 9 12l-3.5 3.5L2 12l3.5-3.5Z"/>
-                    <path d="m12 2 3.5 3.5L12 9 8.5 5.5 12 2Z"/>
-                    <path d="M18.5 8.5 22 12l-3.5 3.5L15 12l3.5-3.5Z"/>
-                    <path d="m12 15 3.5 3.5L12 22l-3.5-3.5L12 15Z"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Walk</div>
-              </div>
-            </div>
-
-            <!-- 1ST WIND zone -->
-            <div style="color: white; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 4px;">1ST WIND</div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 4px;">
-              <!-- Meal -->
-              <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
-                <div style="aspect-ratio: 1; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); width: 100%;">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
-                    <path d="M7 2v20"/>
-                    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
-                  </svg>
-                </div>
-                <div style="color: white; font-size: 7px; font-weight: 500; text-align: center; line-height: 1.2;">Meal</div>
-              </div>
-            </div>
-
-            <!-- Continue with other time blocks... -->
-            <!-- This is a simplified version for brevity -->
-
-            <!-- MID DAY section -->
-            <div style="color: white; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 4px;">MID DAY</div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 4px;">
-              <!-- Add icons for mid-day habits -->
-            </div>
-
-            <!-- 2ND WIND section -->
-            <div style="color: white; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 4px;">2ND WIND</div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 4px;">
-              <!-- Add icons for 2nd wind habits -->
-            </div>
-
-            <!-- UNWIND section -->
-            <div style="color: white; font-size: 12px; font-weight: bold; text-align: center; margin-bottom: 4px;">UNWIND</div>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;">
-              <!-- Add icons for unwind habits -->
-            </div>
-          </div>
-
-          <!-- Right red vertical label -->
-          <div style="position: absolute; right: -12px; top: 140px; writing-mode: vertical-rl; transform: rotate(180deg); color: #D14836; font-weight: 800; letter-spacing: 0.05em; font-size: 24px;">
+        <!-- Protocol Strip -->
+        <div style="width: 48px; background: #E8793D; display: flex; align-items: center; justify-content: center;">
+          <div style="transform: rotate(90deg); white-space: nowrap; color: white; font-size: 24px; font-weight: bold; letter-spacing: 1.5px;">
             LOADOUT / PROTOCOL
           </div>
         </div>
@@ -288,11 +276,11 @@ export const generateCustomLoadoutImage = async (
     </div>
   `;
 
-  // Append to body temporarily
+  // Append to body
   document.body.appendChild(tempDiv);
 
   try {
-    // Generate canvas from the div
+    // Generate canvas
     const canvas = await html2canvas(tempDiv, {
       backgroundColor: '#ffffff',
       scale: 2,
@@ -300,15 +288,14 @@ export const generateCustomLoadoutImage = async (
       logging: false
     });
 
-    // Convert to base64 image
+    // Convert to base64
     const imageData = canvas.toDataURL('image/png');
 
-    // Remove temp element
+    // Clean up
     document.body.removeChild(tempDiv);
 
     return imageData;
   } catch (error) {
-    // Clean up even if error occurs
     document.body.removeChild(tempDiv);
     throw error;
   }
